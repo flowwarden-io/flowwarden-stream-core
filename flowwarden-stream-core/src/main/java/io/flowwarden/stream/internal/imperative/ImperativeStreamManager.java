@@ -935,6 +935,11 @@ public class ImperativeStreamManager implements FlowWardenStreamManager {
     }
 
     @Override
+    public java.util.Optional<StreamConfiguration> getStreamConfiguration(String streamName) {
+        return registry.findByName(streamName).map(def -> buildStreamConfiguration(def, "IMPERATIVE"));
+    }
+
+    @Override
     public Instant getLastEventTime(String streamName) {
         return lastActivityTimes.get(streamName);
     }
