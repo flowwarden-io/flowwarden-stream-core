@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `FlowWardenStreamManager.getStreamConfiguration(String)`: the `StreamConfiguration` of a registered stream, whatever its state. The snapshot was only handed out through `StreamMetricsProvider.onStreamStarted`, so a stream that never starts — `autoStart = false`, `@EnableFlowWarden(enabled = false)` — had a name in `getStreamNames()` and no observable configuration: monitoring could neither describe it nor tell its deployment mode. The result is the snapshot `onStreamStarted` carries, built on each call, and empty for an unknown name; like `getStreamNames()` it is available from the end of the context refresh on. When the stream declares no database and names a template (`mongoTemplateRef`), the database name is read from that template, which blocks in REACTIVE mode: not to be called from a non-blocking thread. A `default` method returning an empty result, so an application's own `FlowWardenStreamManager` implementation keeps compiling; both managers shipped by FlowWarden override it. (#169)
+
 ## [1.0.0-rc.9] — 2026-11-25
 
 ### Added

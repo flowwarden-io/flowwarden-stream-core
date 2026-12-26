@@ -96,6 +96,18 @@ class ImperativeMongoTemplateRefIntegrationTest {
         assertThat(ctx.getStreamName()).isEqualTo("ref-test-secondary");
     }
 
+    @Test
+    void streamConfigurationResolvesTheDatabaseFromTheNamedTemplate() {
+        // The stream declares no database: the name comes from the template it names.
+        assertThat(streamManager.getStreamConfiguration("ref-test-secondary")).hasValueSatisfying(config -> {
+            assertThat(config.database()).isEqualTo(SECONDARY_DB);
+            assertThat(config.mongoTemplateRef()).isEqualTo("secondaryMongoTemplate");
+            assertThat(config.collection()).isEqualTo("ref_test_events");
+            assertThat(config.mode()).isEqualTo("IMPERATIVE");
+            assertThat(config.handlers()).containsExactly("ON_CHANGE");
+        });
+    }
+
     @SpringBootApplication
     @EnableFlowWarden
     @Import({
