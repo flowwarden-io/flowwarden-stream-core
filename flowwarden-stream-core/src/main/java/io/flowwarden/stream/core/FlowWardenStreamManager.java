@@ -15,7 +15,10 @@
  */
 package io.flowwarden.stream.core;
 
+import io.flowwarden.stream.spi.StreamConfiguration;
+
 import java.time.Instant;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -56,6 +59,34 @@ public interface FlowWardenStreamManager {
      */
     default Set<String> getStreamNames() {
         return Set.of();
+    }
+
+    /**
+     * Returns the configuration of a registered stream, whether it is running
+     * or not: the snapshot passed to
+     * {@link io.flowwarden.stream.spi.StreamMetricsProvider#onStreamStarted(String, StreamConfiguration)}
+     * when the stream starts, readable for a stream that is stopped, crashed,
+     * or not auto-started (including under
+     * {@code @EnableFlowWarden(enabled = false)}) — a stream that never starts
+     * never reaches that callback.
+     *
+     * <p>Available when {@link #getStreamNames()} is complete: from the end of
+     * the context refresh on. The snapshot is built on each call.</p>
+     *
+     * <p><strong>Blocking.</strong> When the stream declares no database and
+     * names a template ({@code mongoTemplateRef}), the database name is read
+     * from that template; in reactive mode that read blocks, so this method
+     * must not be called from a non-blocking thread.</p>
+     *
+     * <p>The default implementation returns an empty result; the managers
+     * provided by FlowWarden override it.</p>
+     *
+     * @param streamName unique stream identifier
+     * @return the stream's configuration, empty if no stream is registered
+     *         under that name
+     */
+    default Optional<StreamConfiguration> getStreamConfiguration(String streamName) {
+        return Optional.empty();
     }
 
     /**
